@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>线缘的倍数 - 基本的乘法学习工具</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #6e8efb, #a777e3);
+      color: #333;
+      line-height: 1.6;
+      padding: 15px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      padding: 20px;
+      margin: 10px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #2c3e50;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      background: linear-gradient(to right, #3498db, #2ecc71);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .description {
+      color: #7f8c8d;
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .instructions {
+      background: #e8f4fc;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-size: 0.95rem;
+      border-left: 4px solid #3498db;
+    }
+
+    .input-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 130px;
+      flex: 1;
+      max-width: 220px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #2c3e50;
+    }
+
+    input {
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+
+    .btn-primary { background: #3498db; color: white; }
+    .btn-primary:hover { background: #2980b9; transform: translateY(-2px); }
+
+    .btn-secondary { background: #2ecc71; color: white; }
+    .btn-secondary:hover { background: #27ae60; transform: translateY(-2px); }
+
+    .btn-reset { background: #e74c3c; color: white; }
+    .btn-reset:hover { background: #c0392b; transform: translateY(-2px); }
+
+    .question {
+      text-align: center;
+      font-size: 1.5rem;
+      margin: 15px 0;
+      min-height: 36px;
+      color: #2c3e50;
+    }
+
+    .answer-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+
+    .feedback {
+      text-align: center;
+      min-height: 28px;
+      font-size: 1.1rem;
+      margin: 12px 0;
+      font-weight: bold;
+    }
+
+    .correct { color: #27ae60; }
+    .wrong { color: #e74c3c; }
+
+    .visualization {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    #board {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      height: auto;
+      max-width: 520px;
+    }
+
+    .dot { fill: #3498db; opacity: 0.6; }
+    .axis-label { font-size: 12px; font-weight: bold; fill: #7f8c8d; }
+    .garis-hijau { stroke: #2ecc71; stroke-width: 2; opacity: 0.8; }
+    .garis-kuning { stroke: #f39c12; stroke-width: 2; opacity: 0.8; }
+    .titik-aktif { fill: #e74c3c; r: 6; opacity: 1; animation: popIn 0.5s ease-out forwards; }
+    .animate-line { stroke-dasharray: 400; stroke-dashoffset: 400; animation: drawLine 0.7s linear forwards; }
+
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+    @keyframes popIn { from { r: 0; opacity: 0; } to { r: 6; opacity: 1; } }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #7f8c8d;
+      font-size: 0.8rem;
+    }
+
+    /* Responsif untuk tablet */
+    @media (max-width: 768px) {
+      h1 { font-size: 1.6rem; }
+      .description { font-size: 0.9rem; }
+      .question { font-size: 1.3rem; }
+    }
+
+    /* Responsif untuk handphone */
+    @media (max-width: 480px) {
+      body { padding: 8px; }
+      .container { padding: 12px; }
+      h1 { font-size: 1.4rem; }
+      .description, .instructions { font-size: 0.85rem; }
+      .question { font-size: 1.1rem; }
+      button { font-size: 0.9rem; padding: 8px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>线缘的倍数</h1>
+      <p class="description">通过线条交叉的缘分点（红点），理解数目的倍数，进而了解基本的乘法。</p>
+    </header>
+
+    <div class="instructions">
+      <p>请输入组别和组员数目，然后点击"显示问题"按钮查看线条交叉的缘分点（红点），数一数缘分点的数量即答案，此答案就是该组员数目的倍数。</p>
+      <p>完成后，输入您的答案并点击"检查答案"按钮检查答案。</p>
+    </div>
+
+    <div class="input-section">
+      <div class="input-group">
+        <label for="kumpulan">组别数量：</label>
+        <input type="number" id="kumpulan" min="1" max="12" value="3">
+      </div>
+      <div class="input-group">
+        <label for="ahli">组员数量：</label>
+        <input type="number" id="ahli" min="1" max="12" value="4">
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-primary" onclick="paparSoalan()">显示问题</button>
+      <button class="btn-secondary" onclick="semak()">检查答案</button>
+      <button class="btn-reset" onclick="setSemula()">重置</button>
+    </div>
+
+    <div id="soalan" class="question"></div>
+
+    <div class="answer-section">
+      <label for="jawapanMurid">您的答案：</label>
+      <input type="number" id="jawapanMurid">
+    </div>
+
+    <div id="maklum" class="feedback"></div>
+
+    <div class="visualization">
+      <svg id="board" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+
+    <footer>
+      <p>© 2025 CIKGU THIEN 线缘的倍数 - 基本乘法学习工具</p>
+    </footer>
+  </div>
+
+  <script>
+    const size = 12, spacing = 35, offset = 30;
+    const svg = document.getElementById("board");
+    let garisH = [], garisV = [], titikAktif = [];
+    let jawapanBetul = null, kumpulan = null, ahli = null;
+    let dots = [];
+
+    // Initialize board
+    function initBoard() {
+      svg.innerHTML = '';
+      for (let i = 1; i <= size; i++) {
+        let xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        xLabel.setAttribute("x", offset + i * spacing);
+        xLabel.setAttribute("y", offset - 10);
+        xLabel.setAttribute("class", "axis-label");
+        xLabel.textContent = i;
+        svg.appendChild(xLabel);
+
+        let yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        yLabel.setAttribute("x", offset - 20);
+        yLabel.setAttribute("y", offset + i * spacing + 5);
+        yLabel.setAttribute("class", "axis-label");
+        yLabel.textContent = i;
+        svg.appendChild(yLabel);
+      }
+      for (let i = 1; i <= size; i++) {
+        let hLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        hLine.setAttribute("x1", offset + spacing);
+        hLine.setAttribute("x2", offset + size * spacing);
+        hLine.setAttribute("y1", offset + i * spacing);
+        hLine.setAttribute("y2", offset + i * spacing);
+        hLine.setAttribute("stroke", "#eee");
+        svg.appendChild(hLine);
+        
+        let vLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        vLine.setAttribute("x1", offset + i * spacing);
+        vLine.setAttribute("x2", offset + i * spacing);
+        vLine.setAttribute("y1", offset + spacing);
+        vLine.setAttribute("y2", offset + size * spacing);
+        vLine.setAttribute("stroke", "#eee");
+        svg.appendChild(vLine);
+      }
+      dots = [];
+      for (let y = 1; y <= size; y++) {
+        for (let x = 1; x <= size; x++) {
+          let circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("cx", offset + x * spacing);
+          circle.setAttribute("cy", offset + y * spacing);
+          circle.setAttribute("r", 3);
+          circle.setAttribute("class", "dot");
+          svg.appendChild(circle);
+          dots.push({x, y, el: circle});
+        }
+      }
+    }
+
+    function paparSoalan() {
+      setSemula();
+      kumpulan = parseInt(document.getElementById("kumpulan").value);
+      ahli = parseInt(document.getElementById("ahli").value);
+
+      if (!kumpulan || !ahli || kumpulan < 1 || kumpulan > 12 || ahli < 1 || ahli > 12) {
+        document.getElementById("maklum").innerHTML = "请填写组别和组员数量，范围在1到12之间。";
+        document.getElementById("maklum").className = "feedback wrong";
+        return;
+      }
+
+      jawapanBetul = kumpulan * ahli;
+      document.getElementById("soalan").innerHTML = `${kumpulan} × ${ahli} = ?`;
+
+      for (let i = 1; i <= kumpulan; i++) {
+        let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", offset + spacing);
+        line.setAttribute("x2", offset + size * spacing);
+        line.setAttribute("y1", offset + i * spacing);
+        line.setAttribute("y2", offset + i * spacing);
+        line.setAttribute("class", "garis-hijau animate-line");
+        svg.appendChild(line);
+        garisH.push(line);
+      }
+      for (let j = 1; j <= ahli; j++) {
+        let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", offset + j * spacing);
+        line.setAttribute("x2", offset + j * spacing);
+        line.setAttribute("y1", offset + spacing);
+        line.setAttribute("y2", offset + size * spacing);
+        line.setAttribute("class", "garis-kuning animate-line");
+        svg.appendChild(line);
+        garisV.push(line);
+      }
+      for (let i = 1; i <= kumpulan; i++) {
+        for (let j = 1; j <= ahli; j++) {
+          let found = dots.find(d => d.x === j && d.y === i);
+          if (found) {
+            found.el.setAttribute("class", "titik-aktif");
+            titikAktif.push(found.el);
+          }
+        }
+      }
+      document.getElementById("jawapanMurid").focus();
+    }
+
+    function semak() {
+      const jawapanMurid = parseInt(document.getElementById("jawapanMurid").value);
+      if (jawapanBetul === null) {
+        document.getElementById("maklum").innerHTML = "请先点击'显示问题'按钮。";
+        document.getElementById("maklum").className = "feedback wrong";
+        return;
+      }
+      if (!isNaN(jawapanMurid)) {
+        if (jawapanMurid === jawapanBetul) {
+          document.getElementById("maklum").innerHTML = "✅ 正确！恭喜你，答对了！";
+          document.getElementById("maklum").className = "feedback correct";
+        } else {
+          document.getElementById("maklum").innerHTML = `❌ 错误。正确答案是 ${jawapanBetul}。`;
+          document.getElementById("maklum").className = "feedback wrong";
+        }
+      } else {
+        document.getElementById("maklum").innerHTML = "请填写您的答案。";
+        document.getElementById("maklum").className = "feedback wrong";
+      }
+    }
+
+    function setSemula() {
+      garisH.forEach(g => g.remove());
+      garisV.forEach(g => g.remove());
+      titikAktif.forEach(t => t.setAttribute("class", "dot"));
+      garisH = []; garisV = []; titikAktif = [];
+      document.getElementById("maklum").innerHTML = "";
+      document.getElementById("soalan").innerHTML = "";
+      document.getElementById("jawapanMurid").value = "";
+      jawapanBetul = null;
+    }
+
+    document.getElementById("jawapanMurid").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") { event.preventDefault(); semak(); }
+    });
+
+    window.onload = initBoard;
+  </script>
+</body>
+</html>
